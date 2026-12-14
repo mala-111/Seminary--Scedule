@@ -1,12 +1,16 @@
-name: CI-CD Production
+name: CI-CD
 
 on:
   push:
-    branches: ["main","maly"]
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+  workflow_dispatch:
 
 jobs:
 
-  ci:
+  server:
+    name: Server tests (.NET)
     runs-on: ubuntu-latest
 
     steps:
@@ -17,46 +21,100 @@ jobs:
         with:
           dotnet-version: 10.0.x
 
-      - name: Test Server
+      - name: Test server
         run: |
           dotnet restore Seminary--Scedule.sln
-          dotnet test Seminary--Scedule.sln
+          dotnet test Seminary--Scedule.sln --no-restore
+
+  client:
+    name: Client lint, tests and build
+    runs-on: ubuntu-latest
+
+    defaults:
+      run:
+        working-directory: client
+
+    steps:
+      - uses: actions/checkout@v4
 
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
           node-version: 20
+          cache: npm
+          cache-dependency-path: client/package-lock.json
 
-      - name: Test Client
-        run: |
-          cd client
-          npm ci
-          npm test -- --watchAll=false
+      - run: npm ci
+      - name: Lint
+        run: npm run lint
+      - name: Tests
+        run: npx vitest run
+      - name: Build
+        run: npm run build
 
-
-  build_push:
-    needs: ci
+  scheduler:
+    name: Scheduling engine type check
     runs-on: ubuntu-latest
-    env:
-      DOCKER_USERNAME: ${{ secrets.DOCKER_USERNAME }}
+
+    defaults:
+      run:
+        working-directory: logic-server
 
     steps:
       - uses: actions/checkout@v4
 
-      - name: Docker Login
-        run: echo "${{ secrets.DOCKER_PASSWORD }}" | docker login -u "${{ secrets.DOCKER_USERNAME }}" --password-stdin
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: logic-server/package-lock.json
+
+      - run: npm ci
+      - name: Type check
+        run: npx tsc --noEmit
+
+  docker:
+    name: Docker images
+    needs: [server, client, scheduler]
+    runs-on: ubuntu-latest
+    env:
+      DOCKER_USERNAME: ${{ secrets.DOCKER_USERNAME }}
+      HAS_DOCKER_SECRETS: ${{ secrets.DOCKER_USERNAME != '' && secrets.DOCKER_PASSWORD != '' }}
+      HAS_SSH_SECRETS: ${{ secrets.SSH_HOST != '' && secrets.SSH_USER != '' && secrets.SSH_KEY != '' }}
+    outputs:
+      can_deploy: ${{ steps.check.outputs.can_deploy }}
+
+    steps:
+      - uses: actions/checkout@v4
 
       - name: Build images
-        run: |
-          docker compose build
+        run: docker compose build
+
+      # Pushing and deploying happen only on main, and only when the Docker Hub / SSH secrets are set
+      - name: Docker login
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && env.HAS_DOCKER_SECRETS == 'true'
+        run: echo "${{ secrets.DOCKER_PASSWORD }}" | docker login -u "${{ secrets.DOCKER_USERNAME }}" --password-stdin
 
       - name: Push images
-        run: |
-          docker compose push
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && env.HAS_DOCKER_SECRETS == 'true'
+        run: docker compose push
 
+      - name: Check deploy
+        id: check
+        run: |
+          if [ "${{ github.ref }}" = "refs/heads/main" ] && [ "${{ github.event_name }}" != "pull_request" ] \
+             && [ "$HAS_DOCKER_SECRETS" = "true" ] && [ "$HAS_SSH_SECRETS" = "true" ]; then
+            echo "can_deploy=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "can_deploy=false" >> "$GITHUB_OUTPUT"
+            echo "Images built. Push and deploy skipped (not main, or Docker Hub / SSH secrets are not set)."
+          fi
 
   deploy:
-    needs: build_push
+    name: Deploy
+    needs: docker
+    if: needs.docker.outputs.can_deploy == 'true'
     runs-on: ubuntu-latest
 
     steps:
