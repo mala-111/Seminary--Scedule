@@ -10,7 +10,9 @@ describe("DayOff Component", () => {
     const sunday = screen.getByText("ראשון");
     fireEvent.click(sunday);
 
-    expect(sunday).toHaveStyle("background: #f87171"); // עדיפות א
+    // הצבע מוגדר על השורה כולה (האלמנט העוטף), לא על הטקסט עצמו
+    expect(sunday.parentElement).toHaveStyle({ background: "#f87171" }); // עדיפות א
+    expect(screen.getByText("עדיפות א")).toBeInTheDocument();
   });
 
   test("alerts if less than 3 days selected", () => {

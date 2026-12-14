@@ -12,7 +12,10 @@ const allDays = ["ראשון", "שני", "שלישי", "רביעי", "חמישי
 const colors = ["#f87171", "#34d399", "#facc15"]; // אדום, ירוק, צהוב
 const labels = ["עדיפות א", "עדיפות ב", "עדיפות ג"];
 
-const DayOff = ({ open, onClose, onSaveDayOff, initialSelection = [] }: DayOffProps) => {
+// ברירת מחדל קבועה: מערך חדש בכל רינדור היה משנה את התלות של useEffect ויוצר לולאה אינסופית
+const NO_SELECTION: string[] = [];
+
+const DayOff = ({ open, onClose, onSaveDayOff, initialSelection = NO_SELECTION }: DayOffProps) => {
   const [selectedDays, setSelectedDays] = useState<string[]>([]);
 
   useEffect(() => {
