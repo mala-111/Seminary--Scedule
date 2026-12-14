@@ -4,8 +4,6 @@ A full-stack system that builds a school timetable for a seminary.
 Each teacher logs in and fills in her constraints (weekly hours, subjects, busy hours, preferred day off and more).
 The administrator manages the school data, and a scheduling engine places every lesson in the weekly grid according to hard and soft rules.
 
-![CI](https://github.com/mala-111/Seminary--Scedule/actions/workflows/ci-cd.yml/badge.svg)
-
 ## Features
 
 **Teacher**
