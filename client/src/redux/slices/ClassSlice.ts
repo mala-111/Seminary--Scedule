@@ -1,3 +1,4 @@
+import type { ApiError } from "../apiError";
 import {
   createSlice,
   createAsyncThunk,
@@ -30,7 +31,8 @@ export const fetchClasses = createAsyncThunk(
   async (_, thunkAPI) => {
     try {
       return await getClasses();
-    } catch (err: any) {
+    } catch (e) {
+      const err = e as ApiError;
       return thunkAPI.rejectWithValue(
         err.response?.data
       );
@@ -44,7 +46,8 @@ export const createClass = createAsyncThunk(
   async (newClass: Class, thunkAPI) => {
     try {
       return await addClass(newClass);
-    } catch (err: any) {
+    } catch (e) {
+      const err = e as ApiError;
       return thunkAPI.rejectWithValue(
         err.response?.data
       );
@@ -59,7 +62,8 @@ export const deleteClass = createAsyncThunk(
     try {
       await deleteClassApi(id);
       return id;
-    } catch (err: any) {
+    } catch (e) {
+      const err = e as ApiError;
       return thunkAPI.rejectWithValue(
         err.response?.data
       );

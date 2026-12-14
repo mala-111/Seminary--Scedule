@@ -1,3 +1,4 @@
+import type { ApiError } from "../apiError";
 // ============================================
 // src/redux/slices/TeacherToSubjectSlice.ts
 // ============================================
@@ -31,7 +32,8 @@ export const fetchTeacherToSubjects =
     async (_, thunkAPI) => {
       try {
         return await getTeacherToSubjects();
-      } catch (err: any) {
+      } catch (e) {
+      const err = e as ApiError;
         return thunkAPI.rejectWithValue(
           err.response?.data
         );
@@ -51,7 +53,8 @@ export const createTeacherToSubject =
         return await addTeacherToSubject(
           data
         );
-      } catch (err: any) {
+      } catch (e) {
+      const err = e as ApiError;
         return thunkAPI.rejectWithValue(
           err.response?.data
         );

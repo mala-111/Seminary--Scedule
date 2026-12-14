@@ -1,3 +1,4 @@
+import type { ApiError } from "../apiError";
 import {
   createSlice,
   createAsyncThunk,
@@ -32,7 +33,8 @@ export const fetchSubjects = createAsyncThunk(
   async (_, thunkAPI) => {
     try {
       return await getSubjects();
-    } catch (err: any) {
+    } catch (e) {
+      const err = e as ApiError;
       return thunkAPI.rejectWithValue(
         err.response?.data || "error"
       );
@@ -48,7 +50,8 @@ export const createSubject = createAsyncThunk(
   async (subject: Subject, thunkAPI) => {
     try {
       return await addSubject(subject);
-    } catch (err: any) {
+    } catch (e) {
+      const err = e as ApiError;
       return thunkAPI.rejectWithValue(
         err.response?.data || "error"
       );
@@ -66,7 +69,8 @@ export const deleteSubject = createAsyncThunk(
       await deleteSubjectApi(name);
 
       return name;
-    } catch (err: any) {
+    } catch (e) {
+      const err = e as ApiError;
       return thunkAPI.rejectWithValue(
         err.response?.data || "error"
       );
@@ -107,9 +111,9 @@ const subjectSlice = createSlice({
 
     builder.addCase(
       fetchSubjects.rejected,
-      (state, action: any) => {
+      (state, action) => {
         state.loading = false;
-        state.error = action.payload;
+        state.error = action.payload as string;
       }
     );
 

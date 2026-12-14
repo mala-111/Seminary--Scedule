@@ -1,3 +1,4 @@
+import type { ApiError } from "../apiError";
 
 
 import {createSlice,createAsyncThunk, type PayloadAction, } from "@reduxjs/toolkit";
@@ -27,7 +28,8 @@ export const fetchAllClasses =
     async (_, thunkAPI) => {
       try {
         return await getAllClasses();
-      } catch (err: any) {
+      } catch (e) {
+      const err = e as ApiError;
         return thunkAPI.rejectWithValue(
           err.response?.data
         );
@@ -47,7 +49,8 @@ export const createAllClass =
         return await addAllClass(
           data
         );
-      } catch (err: any) {
+      } catch (e) {
+      const err = e as ApiError;
         return thunkAPI.rejectWithValue(
           err.response?.data
         );
@@ -60,7 +63,8 @@ export const deleteClass = createAsyncThunk(
     try {
       await deleteClassApi(id);
       return id;
-    } catch (err: any) {
+    } catch (e) {
+      const err = e as ApiError;
       return thunkAPI.rejectWithValue(err.message);
     }
   }

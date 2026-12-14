@@ -23,19 +23,15 @@ export default function SchoolSettingsModal({ open, onClose }: Props) {
   });
 
   useEffect(() => {
-    if (open) {
-      load();
-    }
+    if (!open) return;
+    getSchoolSettings()
+      .then((data) => {
+        if (data) setForm(data);
+      })
+      .catch(() => {
+        // אין הגדרות עדיין
+      });
   }, [open]);
-
-  const load = async () => {
-    try {
-      const data = await getSchoolSettings();
-      if (data) setForm(data);
-    } catch {
-      // אין הגדרות עדיין
-    }
-  };
 
   const handleChange = (key: keyof SchoolSettings, value: number) => {
     setForm({ ...form, [key]: value });

@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { motion } from "framer-motion";
 
 interface DayOffProps {
@@ -16,11 +16,14 @@ const labels = ["עדיפות א", "עדיפות ב", "עדיפות ג"];
 const NO_SELECTION: string[] = [];
 
 const DayOff = ({ open, onClose, onSaveDayOff, initialSelection = NO_SELECTION }: DayOffProps) => {
-  const [selectedDays, setSelectedDays] = useState<string[]>([]);
+  const [selectedDays, setSelectedDays] = useState<string[]>(initialSelection);
 
-  useEffect(() => {
+  // כשהחלון נפתח מחדש או שהבחירה ההתחלתית משתנה, מתחילים ממנה (עדכון בזמן הרינדור, בלי useEffect)
+  const [shownFor, setShownFor] = useState({ open, initialSelection });
+  if (shownFor.open !== open || shownFor.initialSelection !== initialSelection) {
+    setShownFor({ open, initialSelection });
     setSelectedDays(initialSelection);
-  }, [open, initialSelection]);
+  }
 
   const handleDayClick = (day: string) => {
     const index = selectedDays.indexOf(day);

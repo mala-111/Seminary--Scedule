@@ -20,4 +20,11 @@ export default defineConfig([
       globals: globals.browser,
     },
   },
+  {
+    // in tests, mocks and partial objects are typed loosely on purpose
+    files: ['src/__tests__/**/*.{ts,tsx}', 'src/tests/**/*.{ts,tsx}'],
+    rules: {
+      '@typescript-eslint/no-explicit-any': 'off',
+    },
+  },
 ])

@@ -24,14 +24,14 @@ export default function ClassSubjectRequirementModal({
     weeklyHoursRequired: 1,
   });
 
-  useEffect(() => {
-    if (open) load();
-  }, [open]);
-
   const load = async () => {
     const data = await getClassSubjectRequirements();
     setList(data);
   };
+
+  useEffect(() => {
+    if (open) getClassSubjectRequirements().then(setList);
+  }, [open]);
 
   const handleAdd = async () => {
     await addClassSubjectRequirement(form);

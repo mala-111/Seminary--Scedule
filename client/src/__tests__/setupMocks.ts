@@ -3,14 +3,14 @@ import { setupServer } from "msw/node";
 
 // ===== STATE =====
 
-let subjects = [
+const subjects = [
   { subjectID: "1", name: "Math", category: "חול" }
 ];
 
 http.get("/api/Subject/showSchedule/subject", () => {
   return HttpResponse.json(subjects);
 });
-let employees = [
+const employees = [
   {
     employeeId: "1",
     name: "John Doe",

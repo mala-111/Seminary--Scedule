@@ -1,3 +1,4 @@
+import type { ApiError } from "../apiError";
 import {
   createSlice,
   createAsyncThunk,
@@ -30,7 +31,8 @@ export const fetchSchoolSettings = createAsyncThunk(
   async (_, thunkAPI) => {
     try {
       return await getSchoolSettings();
-    } catch (err: any) {
+    } catch (e) {
+      const err = e as ApiError;
       return thunkAPI.rejectWithValue(err.response?.data);
     }
   }
@@ -42,7 +44,8 @@ export const updateSchoolSettings = createAsyncThunk(
   async (data: SchoolSettings, thunkAPI) => {
     try {
       return await saveSchoolSettings(data);
-    } catch (err: any) {
+    } catch (e) {
+      const err = e as ApiError;
       return thunkAPI.rejectWithValue(err.response?.data);
     }
   }
@@ -54,7 +57,8 @@ export const resetSettings = createAsyncThunk(
   async (_, thunkAPI) => {
     try {
       return await resetSchoolSettings();
-    } catch (err: any) {
+    } catch (e) {
+      const err = e as ApiError;
       return thunkAPI.rejectWithValue(err.response?.data);
     }
   }
@@ -71,7 +75,7 @@ const schoolSettingsSlice = createSlice({
         state.settings = action.payload;
       })
 
-      .addCase(updateSchoolSettings.fulfilled, (state, action: PayloadAction<any>) => {
+      .addCase(updateSchoolSettings.fulfilled, (state, action: PayloadAction<SchoolSettings>) => {
         state.settings = action.payload;
       })
 

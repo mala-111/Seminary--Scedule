@@ -1,3 +1,4 @@
+import type { ApiError } from "../apiError";
 import {
   createSlice,
   createAsyncThunk,
@@ -29,7 +30,8 @@ export const fetchHoursBooked = createAsyncThunk(
   async (teacherId: string, thunkAPI) => {
     try {
       return await getHoursBooked(teacherId);
-    } catch (err: any) {
+    } catch (e) {
+      const err = e as ApiError;
       return thunkAPI.rejectWithValue(
         err.response?.data || "Error fetching hours"
       );
@@ -43,7 +45,8 @@ export const createHoursBooked = createAsyncThunk(
   async (data: HoursBooked, thunkAPI) => {
     try {
       return await addHoursBooked(data);
-    } catch (err: any) {
+    } catch (e) {
+      const err = e as ApiError;
       return thunkAPI.rejectWithValue(
         err.response?.data || "Error creating hours"
       );

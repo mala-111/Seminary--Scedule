@@ -19,12 +19,6 @@ export class SchedulerEngine {
     const gridBuilder = new TimeGridBuilder();
     state.setGrid(gridBuilder.build(input.settings));
 
-    console.log(
-  "HAS LESSON SUBJECT?",
-  state.input.teacherToSubject.some(
-    t => t.subjectID === "8316548F-3393-4CE1-B32F-95A3F901D795"
-  )
-);
 
     // 1. בניית דרישות
     const demandBuilder = new LessonDemandBuilder(state);

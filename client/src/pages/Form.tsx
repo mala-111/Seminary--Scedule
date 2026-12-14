@@ -1,3 +1,4 @@
+import type { ApiError } from "../redux/apiError";
 import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import { useLocation, useNavigate } from "react-router-dom";
@@ -67,7 +68,7 @@ useEffect(() => {
   if (!state) {
     navigate("/");
   }
-}, [state]);
+}, [state, navigate]);
 
 const username = state?.username || "";
 
@@ -121,6 +122,8 @@ const [classes, setClasses] = useState<SelectedClass[]>([]);
   // LOAD LOCAL STORAGE
   // ----------------------------
 
+  // טעינה חד-פעמית של מה שהמורה שמרה בדפדפן, אחרי שהדף עלה
+  /* eslint-disable react-hooks/set-state-in-effect */
   useEffect(() => {
     const allData = localStorage.getItem(STORAGE_KEY);
 
@@ -163,6 +166,7 @@ const [classes, setClasses] = useState<SelectedClass[]>([]);
       setClasses(JSON.parse(tempClasses));
     }
   }, [username, password]);
+  /* eslint-enable react-hooks/set-state-in-effect */
 
   // ----------------------------
   // CHANGE FORM
@@ -323,7 +327,8 @@ for (const cls of classes) {
       }));
 
       alert("הפרטים נשמרו בהצלחה");
-    } catch (err: any) {
+    } catch (e) {
+      const err = e as ApiError;
   console.error("FULL ERROR:", err);
 
   console.error("RESPONSE:", err?.response);

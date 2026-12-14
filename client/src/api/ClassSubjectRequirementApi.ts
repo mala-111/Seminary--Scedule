@@ -3,7 +3,6 @@ import axios from "axios";
 import type { ClassSubjectRequirement } from "../redux/types/ClassSubjectRequirement";
 
 const BASE_URL = `/api/ClassSubjectRequirement`;
-console.log("BASE_URL", BASE_URL);
 // GET all
 export const getClassSubjectRequirements = async () => {
   const response = await axios.get(BASE_URL);

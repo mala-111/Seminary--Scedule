@@ -1,3 +1,4 @@
+import type { ApiError } from "../apiError";
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
 import { getTeachers, addTeacher } from "../../api/teacherApi";
 import type { Teacher } from "../types/teacher";
@@ -20,7 +21,8 @@ export const fetchTeachers = createAsyncThunk(
   async (_, thunkAPI) => {
     try {
       return await getTeachers();
-    } catch (err: any) {
+    } catch (e) {
+      const err = e as ApiError;
       return thunkAPI.rejectWithValue(
         err instanceof Error ? err.message : "Unknown error"
       );
@@ -34,7 +36,8 @@ export const createTeacher = createAsyncThunk(
   async (teacher: Omit<Teacher, "teacherID">, thunkAPI) => {
     try {
       return await addTeacher(teacher);
-    } catch (err: any) {
+    } catch (e) {
+      const err = e as ApiError;
       return thunkAPI.rejectWithValue(
         err instanceof Error ? err.message : "Unknown error"
       );

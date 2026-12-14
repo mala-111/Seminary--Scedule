@@ -20,8 +20,7 @@ export class PlacementEngine {
   }
 
   run(demands: LessonDemand[]) {
-    console.log("START PLACEMENT");
-    console.log("demands:", demands.length);
+    this.logger.log("placement", `Placing ${demands.length} lesson demands`);
 
     demands.sort((a, b) => b.priority - a.priority);
 
@@ -31,13 +30,6 @@ export class PlacementEngine {
   }
 
   private tryPlace(demand: LessonDemand) {
-    console.log(
-      "TRY PLACE:",
-      demand.classId,
-      demand.subjectId,
-      "teachers:",
-      demand.teacherCandidates.length
-    );
     let remaining = demand.remainingHours;
     let attempts = 0;
 
@@ -51,16 +43,11 @@ export class PlacementEngine {
 
       const slot = this.slotSelector.findBestSlot();
       if (!slot) {
-        console.log("NO SLOT FOUND");
+        this.logger.log("placement", "No free slot found", "warn");
         continue;
       }
       const teachers = this.state.teachers.filter(t =>
         demand.teacherCandidates.includes(t.teacherID)
-      );
-      console.log(
-        "Valid teachers:",
-        "/",
-        teachers.length
       );
 
       if (!teachers.length) continue;
@@ -77,29 +64,14 @@ export class PlacementEngine {
           slot.hour
         );
 
-        console.log(
-          "Teacher",
-          t.teacherID,
-          "=>",
-          result.ok,
-          result.reason
-        );
 
         if (result.ok) {
           validTeachers.push(t);
         }
       }
 
-      console.log("Valid teachers:", validTeachers.length, "/", teachers.length);
 
       if (!validTeachers.length) continue;
-      console.log(
-        "PLACE:",
-        demand.classId,
-        demand.subjectId,
-        slot.day,
-        slot.hour
-      );
       // 2. בחירת המורה עם Score הכי גבוה
       const best = validTeachers
         .map(t => ({

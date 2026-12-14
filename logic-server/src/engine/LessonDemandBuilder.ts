@@ -14,32 +14,23 @@ export class LessonDemandBuilder {
   build(): LessonDemand[] {
     const demands: LessonDemand[] = [];
 
-    console.log(
-      "Requirements:",
-      this.state.input.classSubjectRequirements.length
-    );
 
     for (const req of this.state.input
       .classSubjectRequirements as ClassSubjectRequirement[]) {
 
-      console.log("REQ FULL:", req);
 
       const subjectId = req.subjectID;
       const classId = req.allClassesID;
 
-      console.log("subjectId:", subjectId);
-      console.log("classId:", classId);
 
       const subject = this.state.getSubjectById(subjectId);
 
-      console.log("Subject exists:", subject);
 
       if (!subject) continue;
 
       const remainingHours =
         this.state.getClassRemainingHours(classId, subjectId);
 
-      console.log("remainingHours =", remainingHours);
 
       if (remainingHours <= 0) continue;
 
@@ -55,7 +46,6 @@ export class LessonDemandBuilder {
 
       const teacherCandidates = scored.map(s => s.id);
 
-      console.log("teacherCandidates:", teacherCandidates);
 
       demands.push({
         classId,

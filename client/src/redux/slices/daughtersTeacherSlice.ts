@@ -1,3 +1,4 @@
+import type { ApiError } from "../apiError";
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
 import type { DaughtersTeacher } from "../types/daughtersTeacher";
 import { getDaughtersTeachers, addDaughtersTeacher, removeDaughtersTeacher } from "../../api/DaughtersTeacherApi";
@@ -20,7 +21,8 @@ export const fetchDaughtersTeachers = createAsyncThunk(
   async (teacherID: string, thunkAPI) => {
     try {
       return await getDaughtersTeachers(teacherID);
-    } catch (err: any) {
+    } catch (e) {
+      const err = e as ApiError;
       return thunkAPI.rejectWithValue(err instanceof Error ? err.message : "Unknown error");
     }
   }
@@ -32,7 +34,8 @@ export const createDaughtersTeacher = createAsyncThunk(
   async (teacher: Omit<DaughtersTeacher, "classDaughtersTeacherID">, thunkAPI) => {
     try {
       return await addDaughtersTeacher(teacher);
-    } catch (err: any) {
+    } catch (e) {
+      const err = e as ApiError;
       return thunkAPI.rejectWithValue(err instanceof Error ? err.message : "Unknown error");
     }
   }
@@ -45,7 +48,8 @@ export const deleteDaughtersTeacher = createAsyncThunk(
     try {
       await removeDaughtersTeacher(classDaughtersTeacherID);
       return classDaughtersTeacherID;
-    } catch (err: any) {
+    } catch (e) {
+      const err = e as ApiError;
       return thunkAPI.rejectWithValue(err instanceof Error ? err.message : "Unknown error");
     }
   }

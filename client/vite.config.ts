@@ -5,6 +5,13 @@ import tailwindcss from "@tailwindcss/vite";
 export default defineConfig({
   plugins: [react(), tailwindcss()],
 
+  // בפיתוח מקומי: בקשות ל-/api עוברות לשרת ה-.NET (בדוקר זה נעשה ב-nginx)
+  server: {
+    proxy: {
+      "/api": "http://localhost:8080",
+    },
+  },
+
   test: {
     globals: true,
     environment: "jsdom",

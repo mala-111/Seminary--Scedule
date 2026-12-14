@@ -1,3 +1,4 @@
+import type { ApiError } from "../apiError";
 
 
 import {createSlice,createAsyncThunk, type PayloadAction,} from "@reduxjs/toolkit";
@@ -35,7 +36,8 @@ export const fetchSchedules =
     async (_, thunkAPI) => {
       try {
         return await getSchedules();
-      } catch (err: any) {
+      } catch (e) {
+      const err = e as ApiError;
         return thunkAPI.rejectWithValue(
           err.response?.data ||
             "שגיאה בטעינת מערכת"
@@ -61,7 +63,8 @@ export const createSchedule =
         return await addSchedule(
           schedule
         );
-      } catch (err: any) {
+      } catch (e) {
+      const err = e as ApiError;
         return thunkAPI.rejectWithValue(
           err.response?.data ||
             "שגיאה בשמירה"
@@ -111,11 +114,11 @@ const ScheduleSlice = createSlice({
 
     builder.addCase(
       fetchSchedules.rejected,
-      (state, action: any) => {
+      (state, action) => {
         state.loading = false;
 
         state.error =
-          action.payload;
+          action.payload as string;
       }
     );
 
@@ -148,11 +151,11 @@ const ScheduleSlice = createSlice({
 
     builder.addCase(
       createSchedule.rejected,
-      (state, action: any) => {
+      (state, action) => {
         state.loading = false;
 
         state.error =
-          action.payload;
+          action.payload as string;
       }
     );
   },

@@ -1,3 +1,4 @@
+import type { ApiError } from "../apiError";
 import {
   createSlice,
   createAsyncThunk,
@@ -32,7 +33,8 @@ export const fetchRequirements = createAsyncThunk(
   async (_, thunkAPI) => {
     try {
       return await getClassSubjectRequirements();
-    } catch (err: any) {
+    } catch (e) {
+      const err = e as ApiError;
       return thunkAPI.rejectWithValue(err.response?.data);
     }
   }
@@ -44,7 +46,8 @@ export const fetchByClass = createAsyncThunk(
   async (classId: string, thunkAPI) => {
     try {
       return await getByClass(classId);
-    } catch (err: any) {
+    } catch (e) {
+      const err = e as ApiError;
       return thunkAPI.rejectWithValue(err.response?.data);
     }
   }
@@ -56,7 +59,8 @@ export const createRequirement = createAsyncThunk(
   async (data: ClassSubjectRequirement, thunkAPI) => {
     try {
       return await addClassSubjectRequirement(data);
-    } catch (err: any) {
+    } catch (e) {
+      const err = e as ApiError;
       return thunkAPI.rejectWithValue(err.response?.data);
     }
   }
@@ -74,7 +78,8 @@ export const updateRequirement = createAsyncThunk(
         payload.id,
         payload.data
       );
-    } catch (err: any) {
+    } catch (e) {
+      const err = e as ApiError;
       return thunkAPI.rejectWithValue(err.response?.data);
     }
   }
@@ -87,7 +92,8 @@ export const deleteRequirement = createAsyncThunk(
     try {
       await deleteClassSubjectRequirement(id);
       return id;
-    } catch (err: any) {
+    } catch (e) {
+      const err = e as ApiError;
       return thunkAPI.rejectWithValue(err.response?.data);
     }
   }
